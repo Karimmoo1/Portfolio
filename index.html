@@ -1695,7 +1695,7 @@
   .in-story .aurora i{ animation-play-state: paused; }
   .in-story header.site:not(.on-dark){ -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--paper) 96%, transparent); }
 
-  .story.is-pinned{ --head: 72px; width: min(1240px, 100vw - 64px); margin-left: calc((100% - min(1240px, 100vw - 64px)) / 2); height: calc(100vh + var(--n, 5) * 74vh); height: calc(100svh + var(--n, 5) * 74vh); }
+  .story.is-pinned{ --head: 72px; width: min(1240px, 100vw - 64px); margin-left: calc((100% - min(1240px, 100vw - 64px)) / 2); height: calc(100vh + (var(--n, 5) + .3) * 100vh); height: calc(100svh + (var(--n, 5) + .3) * 100vh); position: relative; }
   .is-pinned .story-stage{ position: sticky; top: var(--head); height: calc(100vh - var(--head)); height: calc(100svh - var(--head)); overflow: hidden; overflow: clip; overflow-clip-margin: 60px; }
   .is-pinned .st{
     position: absolute; inset: 0; margin: 0; pointer-events: none;
@@ -1703,7 +1703,14 @@
     padding: 0 34px 0 0; perspective: 1400px;
   }
   .is-pinned .st.is-live{ pointer-events: auto; }
-  .is-pinned .st-text{ opacity: 0; will-change: transform, opacity; }
+  .is-pinned .st-text > *{ opacity: 0; }
+  .is-pinned .st-text > .btn-ghost{ transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+  /* touch: one swipe reaches the next resting point and stops there, it can never fly past several */
+  .st-stop{ display: none; }
+  @media (pointer: coarse){
+    html.has-stories{ scroll-snap-type: y proximity; }
+    .is-pinned .st-stop{ display: block; position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start; scroll-snap-stop: always; scroll-margin-top: -18px; }
+  }
   .is-pinned .st-shot{ will-change: transform; transform: translate3d(0, 130%, 0); }
   .is-pinned .st-intro{ grid-template-columns: minmax(0, 1fr); }
   .is-pinned .st-end{ grid-template-columns: minmax(0, .7fr) minmax(0, 1fr); }
@@ -2743,6 +2750,8 @@
 
   // Project scroll stories: the stage is pinned and every step is a pure function
   // of the scroll position, so it plays forwards, backwards and stops with the reader.
+  // Around every step, 30% of a screen each way, nothing changes (the rest); then the old step
+  // leaves and the new one arrives piece by piece: picture, heading, text, details.
   var stories = [];
   document.querySelectorAll('.story').forEach(function(story){
     if(V2_REDUCED) return;
@@ -2752,7 +2761,7 @@
     stage.appendChild(rail);
     var dots = rail.children;
     var steps = [].map.call(story.querySelectorAll('.st'), function(el){
-      return { el: el, text: el.querySelector('.st-text'), shot: el.querySelector('.st-shot'), items: el.querySelectorAll('.st-list li') };
+      return { el: el, text: el.querySelector('.st-text'), parts: [].slice.call(el.querySelector('.st-text').children), shot: el.querySelector('.st-shot'), items: el.querySelectorAll('.st-list li') };
     });
     // three of the screens come back together on the last step
     var end = story.querySelector('[data-fan]'), cards = [], phones = false;
@@ -2766,17 +2775,23 @@
       end.appendChild(fan);
     }
     story.style.setProperty('--n', steps.length - 1);
-    var last = steps.length - 1, pinned = false, shown = 0, running = false, H = 0, start = 0, room = 1, then = 0, near = false;
+    steps.forEach(function(s, i){
+      if(!i) return;                                    // the title is never pulled into place, the page just arrives there
+      var stop = document.createElement('i'); stop.className = 'st-stop'; stop.setAttribute('aria-hidden', 'true');
+      stop.style.top = i * 100 + 'vh'; story.appendChild(stop);
+    });
+    document.documentElement.classList.add('has-stories');
+    var last = steps.length - 1, pinned = false, shown = 0, running = false, H = 0, start = 0, unit = 1, then = 0, near = false;
     // a finger already moves the page continuously: follow it exactly. A mouse wheel gets a hint of softening.
     var soften = window.matchMedia('(pointer: coarse)').matches ? 0 : 26;
 
     function clamp(v){ return v < 0 ? 0 : v > 1 ? 1 : v; }
     function ease(t){ t = clamp(t); return t * t * (3 - 2 * t); }
     function locate(){                                    // read the layout once, not on every frame
-      room = Math.max(1, story.offsetHeight - stage.offsetHeight);
+      unit = Math.max(1, (story.offsetHeight - stage.offsetHeight - 72) / (last + .3));
       start = window.scrollY + story.getBoundingClientRect().top - (parseFloat(getComputedStyle(stage).top) || 0);
     }
-    function target(){ return clamp((window.scrollY - start) / room) * last; }
+    function target(){ return Math.max(-1, Math.min(last, (window.scrollY - start) / unit)); }
     function put(n, o, t){                                // skip writes that change nothing
       if(n._o !== o){ n._o = o; n.style.opacity = o; }
       if(n._t !== t){ n._t = t; n.style.transform = t; }
@@ -2785,37 +2800,40 @@
       steps.forEach(function(s, i){
         var d = x - i;                                    // <0 on the way in, >0 on the way out
         d = d < -1.05 ? -1.05 : d > 1.05 ? 1.05 : d;      // far-away steps all share one resting state
-        var tin = i === 0 ? 1 : ease((d + .46) / .26);    // the new words wait for the old ones to go
-        var tout = i === last ? 0 : ease((d - .28) / .22);
-        put(s.text, (tin * (1 - tout)).toFixed(3), 'translate3d(0,' + ((1 - tin) * 56 - tout * 56 - (Math.abs(d) < .5 ? d * 18 : 0)).toFixed(1) + 'px,0)');
+        var tout = i === last ? 0 : ease((d - .3) / .12);
+        put(s.text, (1 - tout).toFixed(3), 'translate3d(0,' + (-tout * 60).toFixed(1) + 'px,0)');
+        s.parts.forEach(function(part, n){                // heading, then text, then the rest
+          var t = i === 0 ? ease((d + .8 - n * .1) / .28) : ease((d + .56 - n * .045) / .14);
+          put(part, t.toFixed(3), 'translate3d(0,' + ((1 - t) * 40).toFixed(1) + 'px,0)');
+        });
         if(s.shot){
           var first = !steps[i - 1].shot, next = steps[i + 1] && steps[i + 1].shot;
-          var a = ease((d + .74) / .52), b = ease((d - .26) / .52), y, k, rx = 0, o = 1;
+          var a = ease((d + .7) / .36), b = ease((d - .3) / .36), y, k, rx = 0, o = 1;
           y = (1 - a) * (first ? .62 : .95) * H; k = first ? .84 + .16 * a : 1;
           if(first) rx = (1 - a) * 26;
           if(next){ k *= 1 - b * .09; y -= b * 26; o = b >= 1 ? 0 : 1; }   // sinks back as the next one slides over it
           else { y -= b * .7 * H; k *= 1 - b * .12; o = 1 - b; }
           if(a <= 0) o = 0; else if(first) o *= clamp(a * 3);
-          put(s.shot, o.toFixed(3), 'translate3d(0,' + (y - d * 16).toFixed(1) + 'px,0) rotateX(' + rx.toFixed(2) + 'deg) scale(' + k.toFixed(4) + ')');
+          put(s.shot, o.toFixed(3), 'translate3d(0,' + (y - (soften ? d * 16 : 0)).toFixed(1) + 'px,0) rotateX(' + rx.toFixed(2) + 'deg) scale(' + k.toFixed(4) + ')');
         }
         [].forEach.call(s.items, function(li, n){
-          var t = ease((d + .44 - n * .07) / .22);
-          put(li, (t * (1 - tout)).toFixed(3), 'translate3d(0,' + ((1 - t) * 44 - tout * 56).toFixed(1) + 'px,0)');
+          var t = ease((d + .54 - n * .04) / .12);
+          put(li, (t * (1 - tout)).toFixed(3), 'translate3d(0,' + ((1 - t) * 44 - tout * 60).toFixed(1) + 'px,0)');
         });
         var live = Math.abs(d) < .5;
         if(s.live !== live){ s.live = live; s.el.classList.toggle('is-live', live); }
       });
       cards.forEach(function(c, n){
-        var t = ease((x - last + .52 - n * .08) / .36), o = n - 1;
+        var t = ease((x - last + .6 - n * .05) / .2), o = n - 1;
         var see = clamp(t * 2).toFixed(3);
         if(phones){
           c.style.zIndex = o ? 0 : 1;
-          put(c, see, 'translate3d(' + (-50 + o * 62 * t).toFixed(2) + '%,' + ((1 - t) * 70 + Math.abs(o) * 5 * t).toFixed(2) + '%,0) rotate(' + (o * 7 * t).toFixed(2) + 'deg) scale(' + ((o ? .84 : .94) * (.85 + .15 * t)).toFixed(3) + ')');
+          put(c, see, 'translate3d(' + (-50 + o * (window.innerWidth < 500 ? 52 : 62) * t).toFixed(2) + '%,' + ((1 - t) * 70 + Math.abs(o) * 5 * t).toFixed(2) + '%,0) rotate(' + (o * 7 * t).toFixed(2) + 'deg) scale(' + ((o ? .84 : .94) * (.85 + .15 * t)).toFixed(3) + ')');
           return;
         }
         put(c, see, 'translate3d(' + (o * 9 * t).toFixed(2) + '%,' + ((1 - t) * 120 + o * 34 * t).toFixed(2) + '%,0) rotate(' + (o * 5 * t).toFixed(2) + 'deg) scale(' + (.8 + .2 * t).toFixed(3) + ')');
       });
-      var now = Math.round(x);
+      var now = Math.max(0, Math.round(x));
       [].forEach.call(dots, function(dot, i){ dot.classList.toggle('on', i === now); });
     }
     function loop(now){
@@ -2831,7 +2849,7 @@
     }
     function clear(){
       steps.forEach(function(s){
-        [s.text, s.shot].concat([].slice.call(s.items)).forEach(function(n){ if(n){ n.style.opacity = ''; n.style.transform = ''; n._o = n._t = null; } });
+        [s.text, s.shot].concat(s.parts, [].slice.call(s.items)).forEach(function(n){ if(n){ n.style.opacity = ''; n.style.transform = ''; n._o = n._t = null; } });
       });
     }
     var width = 0;
@@ -2873,7 +2891,7 @@
       if(!pinned) return;
       var i = steps.findIndex(function(s){ return s.el.contains(e.target); });
       if(i < 0 || Math.abs(target() - i) < .3) return;
-      locate(); window.scrollTo({ top: start + room * i / last });
+      locate(); window.scrollTo({ top: start + unit * i });
     });
     measure(true);
   });
