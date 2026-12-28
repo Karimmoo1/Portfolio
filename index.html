@@ -1672,9 +1672,8 @@
 
   @media (max-width: 960px){ .photo-halo{ inset: -40px -6px; } }
 
-  /* ---- Project scroll stories ----
-     Base styles = plain stacked layout (no JS, reduced motion, very short screens).
-     .is-pinned = the stage sticks and the steps are driven by scroll position. */
+  /* ---- Projects ----
+     A normal page: everything scrolls with the reader. Pieces only lift gently into place as they come up from below. */
   @media (max-width: 620px){ .project{ padding: 22px; } }
   .story{ margin: 8px 0 56px; }
   .story h3{ font-family: var(--font-display); font-weight: 500; font-size: clamp(3.6rem, 13.5vw, 12rem); line-height: .92; margin-left: -.04em; letter-spacing: -.035em; margin: 0 0 18px; }
@@ -1682,74 +1681,48 @@
   .story p{ color: var(--ink-soft); font-size: 1.02rem; margin: 0 0 14px; max-width: 46ch; text-wrap: pretty; }
   .story .project-eyebrow{ font-size: .78rem; color: var(--accent); }
   .story .st-lead{ color: var(--ink); font-size: clamp(1.15rem, 2vw, 1.5rem); line-height: 1.35; max-width: 34ch; }
-  .st{ margin-bottom: 44px; }
+  @media (min-width: 801px){ .story{ width: min(1240px, 100vw - 64px); margin-left: calc((100% - min(1240px, 100vw - 64px)) / 2); } }
+  .st{ display: grid; grid-template-columns: minmax(0, .52fr) minmax(0, 1fr); gap: 56px; align-items: center; margin-bottom: clamp(120px, 24vh, 240px); perspective: 1400px; }
+  .st-intro{ grid-template-columns: minmax(0, 1fr); padding-top: clamp(40px, 9vh, 110px); margin-bottom: clamp(80px, 15vh, 150px); }
+  .st-part{ grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); }
+  .st-end{ grid-template-columns: minmax(0, .7fr) minmax(0, 1fr); margin-bottom: clamp(90px, 16vh, 170px); }
+  .st-text:focus-within > *{ opacity: 1 !important; }
   .st-shot{ border-radius: 14px; background: #F3F2EE; border: 1px solid var(--line); box-shadow: 0 34px 70px -34px rgba(20,33,58,.55); }
   .st-shot img{ display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 13px; }
-  .st-list{ list-style: none; margin: 18px 0 0; padding: 0; }
+  .st-list{ list-style: none; margin: 0; padding: 0; }
   .st-list li{ padding: 16px 0; border-top: 1px solid var(--line); }
   .st-list strong{ display: block; font-family: var(--font-display); font-weight: 500; font-size: clamp(1.1rem, 1.7vw, 1.4rem); color: var(--ink); line-height: 1.25; }
   .st-list span{ color: var(--ink-soft); font-size: .95rem; }
   .story .stack-row{ margin: 6px 0 26px; }
-  .st-hint, .st-dots{ display: none; }
   /* while a story is on screen the moving background rests and the header stops blurring what is under it */
   .in-story .aurora i{ animation-play-state: paused; }
   .in-story header.site:not(.on-dark){ -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--paper) 96%, transparent); }
 
-  .story.is-pinned{ --head: 72px; width: min(1240px, 100vw - 64px); margin-left: calc((100% - min(1240px, 100vw - 64px)) / 2); height: calc(100vh + (var(--n, 5) + .3) * 100vh); height: calc(100svh + (var(--n, 5) + .3) * 100vh); position: relative; }
-  .is-pinned .story-stage{ position: sticky; top: var(--head); height: calc(100vh - var(--head)); height: calc(100svh - var(--head)); overflow: hidden; overflow: clip; overflow-clip-margin: 60px; }
-  .is-pinned .st{
-    position: absolute; inset: 0; margin: 0; pointer-events: none;
-    display: grid; grid-template-columns: minmax(0, .52fr) minmax(0, 1fr); gap: 48px; align-items: center;
-    padding: 0 34px 0 0; perspective: 1400px;
-  }
-  .is-pinned .st.is-live{ pointer-events: auto; }
-  .is-pinned .st-text > *{ opacity: 0; }
-  .is-pinned .st-text > .btn-ghost{ transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
-  /* touch: one swipe reaches the next resting point and stops there, it can never fly past several */
-  .st-stop{ display: none; }
-  @media (pointer: coarse){
-    html.has-stories{ scroll-snap-type: y proximity; }
-    .is-pinned .st-stop{ display: block; position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start; scroll-snap-stop: always; scroll-margin-top: -18px; }
-  }
-  .is-pinned .st-shot{ will-change: transform; transform: translate3d(0, 130%, 0); }
-  .is-pinned .st-intro{ grid-template-columns: minmax(0, 1fr); }
-  .is-pinned .st-end{ grid-template-columns: minmax(0, .7fr) minmax(0, 1fr); }
-  .st-fan{ display: none; }
-  .is-pinned .st-fan{ display: block; position: relative; aspect-ratio: 16 / 11; }
-  .st-fan img{ position: absolute; left: 12%; top: 50%; width: 76%; margin-top: -19%; aspect-ratio: 2 / 1; object-fit: cover; opacity: 0; will-change: transform; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 26px 54px -28px rgba(20,33,58,.55); }
-  .is-pinned .st-part{ grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); }
-  .is-pinned .st-list{ margin: 0; }
-  .is-pinned .st-list li{ opacity: 0; }
-  .is-pinned .st-hint{ display: block; margin-top: 34px; font-size: .92rem; color: var(--accent); }
-  .st-hint span{ display: inline-block; animation: hint-drop 1.8s var(--ease-in-out) infinite; }
-  @keyframes hint-drop{ 0%,100%{ transform: none; } 50%{ transform: translateY(6px); } }
-  .is-pinned .st-dots{ position: absolute; right: 4px; top: 50%; display: grid; gap: 10px; transform: translateY(-50%); }
-  .st-dots i{ width: 6px; height: 6px; border-radius: 6px; background: var(--ink-faint); opacity: .4; transition: transform .25s var(--ease-out), opacity .2s ease, background-color .2s ease; }
-  .st-dots i.on{ background: var(--accent); opacity: 1; transform: scale(1.7); }
+  .st-fan{ position: relative; aspect-ratio: 16 / 11; }
+  .st-fan img{ position: absolute; left: 12%; top: 50%; width: 76%; margin-top: -19%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 26px 54px -28px rgba(20,33,58,.55); }
 
   @media (max-width: 800px){
-    .story.is-pinned{ width: 100%; margin-left: 0; }
-    .is-pinned .st, .is-pinned .st-part, .is-pinned .st-end{ grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; gap: 26px; padding: 0 18px 0 0; }
+    .st, .st-part, .st-end{ grid-template-columns: minmax(0, 1fr); gap: 30px; margin-bottom: clamp(96px, 17vh, 150px); }
+    .st-intro{ padding-top: 28px; margin-bottom: 72px; }
+    .st-end{ margin-bottom: 84px; }
     .st-shot img{ aspect-ratio: 4 / 3; object-position: 56% 0; }
     .st-shot[data-k="chat"] img{ object-position: 0 0; }
     .story p{ font-size: .98rem; }
-    .st-list li{ padding: 11px 0; }
-    .is-pinned .st-fan{ aspect-ratio: 16 / 12; }
-    .is-pinned .st-dots{ right: -8px; }
+    .st-list li{ padding: 14px 0; }
+    .st-fan{ aspect-ratio: 16 / 12; }
   }
 
   .story-long h3{ font-size: clamp(3rem, 10.6vw, 9.4rem); line-height: 1; margin-bottom: 26px; text-wrap: balance; }
-  .st-shot.is-phone{ width: min(100%, 300px); border: 0; background: none; overflow: visible; border-radius: 15% / 7.2%; }
+  .st-shot.is-phone{ width: auto; justify-self: center; border: 0; background: none; overflow: visible; border-radius: 15% / 7.2%; }
   .st-shot.is-phone img, .st-fan.is-phones img{ border-radius: 0; aspect-ratio: 560 / 1158; object-fit: contain; }
   .st-shot.is-cam img{ aspect-ratio: 1264 / 836; object-position: 50% 50%; }
-  .is-pinned .st-shot.is-phone{ width: auto; justify-self: center; }
-  .is-pinned .st-shot.is-phone img{ width: auto; height: min(100vh - 150px, 720px); height: min(100svh - 150px, 720px); }
-  .is-pinned .st-shot.is-cam{ width: 100%; max-width: 660px; justify-self: center; }
+  .st-shot.is-phone img{ width: auto; height: clamp(420px, 100vh - 190px, 700px); height: clamp(420px, 100svh - 190px, 700px); max-width: 100%; }
+  .st-shot.is-cam{ width: 100%; max-width: 660px; justify-self: center; }
   .st-fan.is-phones img{ left: 50%; top: 0; width: auto; height: 100%; margin: 0; border: 0; box-shadow: none; }
   @media (max-width: 800px){
-    .is-pinned .st-shot.is-phone img{ height: clamp(250px, 100vh - 348px, 600px); height: clamp(250px, 100svh - 348px, 600px); }
+    .st-shot.is-phone img{ height: clamp(400px, 66vh, 560px); height: clamp(400px, 66svh, 560px); }
     .st-shot.is-cam img{ aspect-ratio: 1264 / 836; object-position: 50% 50%; }
-    .is-pinned .st-fan.is-phones{ aspect-ratio: auto; height: clamp(200px, 100vh - 470px, 420px); height: clamp(200px, 100svh - 470px, 420px); }
+    .st-fan.is-phones{ aspect-ratio: auto; height: min(94vw, 440px); }
   }
 
   /* ---- header menu for narrow screens ---- */
@@ -1907,7 +1880,6 @@
               <h3 id="distrimindTitle">DistriMind</h3>
               <p class="st-lead">A multi-agent AI platform for consumer goods distribution and retail.</p>
               <p>Distributors keep stock, prices, delivery routes and retailer questions in separate places. The result is stock-outs, margin mistakes and slow answers.</p>
-              <p class="st-hint" aria-hidden="true">Scroll to look inside <span>↓</span></p>
             </div>
           </div>
           <div class="st">
@@ -2748,153 +2720,74 @@
     });
   })();
 
-  // Project scroll stories: the stage is pinned and every step is a pure function
-  // of the scroll position, so it plays forwards, backwards and stops with the reader.
-  // Around every step, 30% of a screen each way, nothing changes (the rest); then the old step
-  // leaves and the new one arrives piece by piece: picture, heading, text, details.
-  var stories = [];
-  document.querySelectorAll('.story').forEach(function(story){
-    if(V2_REDUCED) return;
-    var stage = story.querySelector('.story-stage');
-    var rail = document.createElement('div'); rail.className = 'st-dots'; rail.setAttribute('aria-hidden', 'true');
-    story.querySelectorAll('.st').forEach(function(){ rail.appendChild(document.createElement('i')); });
-    stage.appendChild(rail);
-    var dots = rail.children;
-    var steps = [].map.call(story.querySelectorAll('.st'), function(el){
-      return { el: el, text: el.querySelector('.st-text'), parts: [].slice.call(el.querySelector('.st-text').children), shot: el.querySelector('.st-shot'), items: el.querySelectorAll('.st-list li') };
-    });
-    // three of the screens come back together on the last step
-    var end = story.querySelector('[data-fan]'), cards = [], phones = false;
-    if(end){
-      var fan = document.createElement('div'), shots = [].slice.call(story.querySelectorAll('.st-shot'), -3);
-      phones = shots[0].classList.contains('is-phone');
-      fan.className = 'st-fan' + (phones ? ' is-phones' : ''); fan.setAttribute('aria-hidden', 'true');
-      cards = shots.map(function(shot){
-        var c = document.createElement('img'); c.src = shot.querySelector('img').src; c.alt = ''; fan.appendChild(c); return c;
-      });
-      end.appendChild(fan);
-    }
-    story.style.setProperty('--n', steps.length - 1);
-    steps.forEach(function(s, i){
-      if(!i) return;                                    // the title is never pulled into place, the page just arrives there
-      var stop = document.createElement('i'); stop.className = 'st-stop'; stop.setAttribute('aria-hidden', 'true');
-      stop.style.top = i * 100 + 'vh'; story.appendChild(stop);
-    });
-    document.documentElement.classList.add('has-stories');
-    var last = steps.length - 1, pinned = false, shown = 0, running = false, H = 0, start = 0, unit = 1, then = 0, near = false;
-    // a finger already moves the page continuously: follow it exactly. A mouse wheel gets a hint of softening.
-    var soften = window.matchMedia('(pointer: coarse)').matches ? 0 : 26;
-
+  // Projects: the page scrolls normally. Each piece lifts a little into place while it comes up
+  // from the bottom of the screen, tied to its own position, so nothing ever moves without the reader.
+  (function(){
+    var stories = [].slice.call(document.querySelectorAll('.story')), pieces = [], H = 0, queued = false, inside = [];
+    if(!stories.length) return;
     function clamp(v){ return v < 0 ? 0 : v > 1 ? 1 : v; }
-    function ease(t){ t = clamp(t); return t * t * (3 - 2 * t); }
-    function locate(){                                    // read the layout once, not on every frame
-      unit = Math.max(1, (story.offsetHeight - stage.offsetHeight - 72) / (last + .3));
-      start = window.scrollY + story.getBoundingClientRect().top - (parseFloat(getComputedStyle(stage).top) || 0);
-    }
-    function target(){ return Math.max(-1, Math.min(last, (window.scrollY - start) / unit)); }
+    function ease(t){ t = clamp(t); return 1 - (1 - t) * (1 - t); }
     function put(n, o, t){                                // skip writes that change nothing
       if(n._o !== o){ n._o = o; n.style.opacity = o; }
       if(n._t !== t){ n._t = t; n.style.transform = t; }
     }
-    function draw(x){
-      steps.forEach(function(s, i){
-        var d = x - i;                                    // <0 on the way in, >0 on the way out
-        d = d < -1.05 ? -1.05 : d > 1.05 ? 1.05 : d;      // far-away steps all share one resting state
-        var tout = i === last ? 0 : ease((d - .3) / .12);
-        put(s.text, (1 - tout).toFixed(3), 'translate3d(0,' + (-tout * 60).toFixed(1) + 'px,0)');
-        s.parts.forEach(function(part, n){                // heading, then text, then the rest
-          var t = i === 0 ? ease((d + .8 - n * .1) / .28) : ease((d + .56 - n * .045) / .14);
-          put(part, t.toFixed(3), 'translate3d(0,' + ((1 - t) * 40).toFixed(1) + 'px,0)');
-        });
-        if(s.shot){
-          var first = !steps[i - 1].shot, next = steps[i + 1] && steps[i + 1].shot;
-          var a = ease((d + .7) / .36), b = ease((d - .3) / .36), y, k, rx = 0, o = 1;
-          y = (1 - a) * (first ? .62 : .95) * H; k = first ? .84 + .16 * a : 1;
-          if(first) rx = (1 - a) * 26;
-          if(next){ k *= 1 - b * .09; y -= b * 26; o = b >= 1 ? 0 : 1; }   // sinks back as the next one slides over it
-          else { y -= b * .7 * H; k *= 1 - b * .12; o = 1 - b; }
-          if(a <= 0) o = 0; else if(first) o *= clamp(a * 3);
-          put(s.shot, o.toFixed(3), 'translate3d(0,' + (y - (soften ? d * 16 : 0)).toFixed(1) + 'px,0) rotateX(' + rx.toFixed(2) + 'deg) scale(' + k.toFixed(4) + ')');
-        }
-        [].forEach.call(s.items, function(li, n){
-          var t = ease((d + .54 - n * .04) / .12);
-          put(li, (t * (1 - tout)).toFixed(3), 'translate3d(0,' + ((1 - t) * 44 - tout * 60).toFixed(1) + 'px,0)');
-        });
-        var live = Math.abs(d) < .5;
-        if(s.live !== live){ s.live = live; s.el.classList.toggle('is-live', live); }
-      });
-      cards.forEach(function(c, n){
-        var t = ease((x - last + .6 - n * .05) / .2), o = n - 1;
-        var see = clamp(t * 2).toFixed(3);
+    function text(el, t){ put(el, t.toFixed(3), t === 1 ? 'none' : 'translate3d(0,' + ((1 - t) * 26).toFixed(1) + 'px,0)'); }
+    function shot(el, t){ put(el, clamp(t * 1.6).toFixed(3), t === 1 ? 'none' : 'translate3d(0,' + ((1 - t) * 54).toFixed(1) + 'px,0) rotateX(' + ((1 - t) * 9).toFixed(2) + 'deg) scale(' + (.94 + .06 * t).toFixed(4) + ')'); }
+    function fanOut(fan, t){
+      var phones = fan.classList.contains('is-phones'), spread = window.innerWidth < 500 ? 52 : 62;
+      [].forEach.call(fan.children, function(c, n){
+        var o = n - 1;
         if(phones){
           c.style.zIndex = o ? 0 : 1;
-          put(c, see, 'translate3d(' + (-50 + o * (window.innerWidth < 500 ? 52 : 62) * t).toFixed(2) + '%,' + ((1 - t) * 70 + Math.abs(o) * 5 * t).toFixed(2) + '%,0) rotate(' + (o * 7 * t).toFixed(2) + 'deg) scale(' + ((o ? .84 : .94) * (.85 + .15 * t)).toFixed(3) + ')');
-          return;
+          put(c, clamp(t * 2).toFixed(3), 'translate3d(' + (-50 + o * spread * t).toFixed(2) + '%,' + ((1 - t) * 10 + Math.abs(o) * 5 * t).toFixed(2) + '%,0) rotate(' + (o * 7 * t).toFixed(2) + 'deg) scale(' + ((o ? .84 : .94) * (.92 + .08 * t)).toFixed(3) + ')');
+        } else {
+          put(c, clamp(t * 2).toFixed(3), 'translate3d(' + (o * 9 * t).toFixed(2) + '%,' + ((1 - t) * 24 + o * 34 * t).toFixed(2) + '%,0) rotate(' + (o * 5 * t).toFixed(2) + 'deg) scale(' + (.92 + .08 * t).toFixed(3) + ')');
         }
-        put(c, see, 'translate3d(' + (o * 9 * t).toFixed(2) + '%,' + ((1 - t) * 120 + o * 34 * t).toFixed(2) + '%,0) rotate(' + (o * 5 * t).toFixed(2) + 'deg) scale(' + (.8 + .2 * t).toFixed(3) + ')');
-      });
-      var now = Math.max(0, Math.round(x));
-      [].forEach.call(dots, function(dot, i){ dot.classList.toggle('on', i === now); });
-    }
-    function loop(now){
-      var t = target(), gap = t - shown, dt = Math.min(50, then ? now - then : 16.7); then = now;
-      if(!soften || Math.abs(gap) < .002){ shown = t; draw(t); running = false; return; }
-      shown += gap * (1 - Math.exp(-dt / soften));
-      draw(shown); requestAnimationFrame(loop);
-    }
-    function kick(){
-      if(!pinned || running) return;
-      if(!near && target() === shown) return;             // off screen and already at rest
-      running = true; then = 0; requestAnimationFrame(loop);
-    }
-    function clear(){
-      steps.forEach(function(s){
-        [s.text, s.shot].concat(s.parts, [].slice.call(s.items)).forEach(function(n){ if(n){ n.style.opacity = ''; n.style.transform = ''; n._o = n._t = null; } });
       });
     }
-    var width = 0;
-    function measure(force){
-      if(!force && width === window.innerWidth && pinned){ H = stage.offsetHeight; locate(); near = true; kick(); return; }
-      width = window.innerWidth;
-      story.classList.add('is-pinned');
-      H = stage.offsetHeight;
-      // any step taller than the screen: use the plain stacked layout instead
-      var fits = steps.every(function(s){
-        var h = 0, gap = parseFloat(getComputedStyle(s.el).rowGap) || 0, side = getComputedStyle(s.el).gridTemplateColumns.split(' ').length > 1;
-        [].forEach.call(s.el.children, function(c){ h = side ? Math.max(h, c.offsetHeight) : h + (h ? gap : 0) + c.offsetHeight; });
-        return h <= H - 24;
-      });
-      pinned = fits;
-      story.classList.toggle('is-pinned', fits);
-      if(fits){ locate(); shown = target(); draw(shown); } else { clear(); }
+    stories.forEach(function(story){
+      // three of the screens come back together at the end
+      var end = story.querySelector('[data-fan]');
+      if(end){
+        var fan = document.createElement('div'), last = [].slice.call(story.querySelectorAll('.st-shot'), -3);
+        fan.className = 'st-fan' + (last[0].classList.contains('is-phone') ? ' is-phones' : ''); fan.setAttribute('aria-hidden', 'true');
+        last.forEach(function(x){ var c = document.createElement('img'); c.src = x.querySelector('img').src; c.alt = ''; fan.appendChild(c); });
+        end.appendChild(fan);
+        if(V2_REDUCED) fanOut(fan, 1); else pieces.push({ el: fan, run: fanOut, over: .5 });
+      }
+      if(V2_REDUCED) return;
+      story.querySelectorAll('.st-text > *, .st-list li').forEach(function(el){ pieces.push({ el: el, run: text, over: .2 }); });
+      story.querySelectorAll('.st-shot').forEach(function(el){ pieces.push({ el: el, run: shot, over: .42 }); });
+      if('IntersectionObserver' in window){
+        // get the pictures decoded before they are needed
+        new IntersectionObserver(function(e, self){
+          if(!e[0].isIntersecting) return; self.disconnect();
+          story.querySelectorAll('img').forEach(function(im){ if(im.decode) im.decode().catch(function(){}); });
+        }, { rootMargin: '150% 0px' }).observe(story);
+        new IntersectionObserver(function(e){
+          inside = inside.filter(function(x){ return x !== story; }); if(e[0].isIntersecting) inside.push(story);
+          document.body.classList.toggle('in-story', inside.length > 0);
+        }).observe(story);
+      }
+    });
+    if(!pieces.length) return;
+    function draw(){
+      queued = false;
+      var y = window.scrollY;
+      pieces.forEach(function(p){ p.run(p.el, ease((H * .97 - (p.top - y)) / (H * p.over))); });
+    }
+    function kick(){ if(!queued){ queued = true; requestAnimationFrame(draw); } }
+    function locate(){                                    // offsetTop ignores transforms, so this is the true place on the page
+      H = window.innerHeight;
+      pieces.forEach(function(p){ var t = 0, n = p.el; while(n){ t += n.offsetTop; n = n.offsetParent; } p.top = t; });
+      kick();
     }
     window.addEventListener('scroll', kick, { passive: true });
-    window.addEventListener('resize', function(){ measure(false); });
-    // anything above changing height moves this story: find it again
-    if('ResizeObserver' in window) new ResizeObserver(function(){ if(pinned){ locate(); near = true; kick(); } }).observe(document.body);
-    // near the screen: get the pictures decoded before they are needed, and drop the glass blur meanwhile
-    if('IntersectionObserver' in window){
-      new IntersectionObserver(function(e){
-        near = e[0].isIntersecting;
-        if(near) [].forEach.call(story.querySelectorAll('img'), function(im){ if(im.decode) im.decode().catch(function(){}); });
-        kick();
-      }, { rootMargin: '120% 0px' }).observe(story);
-      new IntersectionObserver(function(e){
-        var inside = e[0].isIntersecting; stories = stories.filter(function(x){ return x !== story; }); if(inside) stories.push(story);
-        document.body.classList.toggle('in-story', stories.length > 0);
-      }).observe(story);
-    }
-    if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ measure(true); });
-    window.addEventListener('load', function(){ measure(true); });
-    // keyboard: tabbing to a link inside a later step brings that step on screen
-    story.addEventListener('focusin', function(e){
-      if(!pinned) return;
-      var i = steps.findIndex(function(s){ return s.el.contains(e.target); });
-      if(i < 0 || Math.abs(target() - i) < .3) return;
-      locate(); window.scrollTo({ top: start + unit * i });
-    });
-    measure(true);
-  });
+    window.addEventListener('resize', locate);
+    window.addEventListener('load', locate);
+    if('ResizeObserver' in window) new ResizeObserver(locate).observe(document.body);
+    locate(); draw();
+  })();
 
   setTimeout(function(){ document.body.classList.remove('is-loading'); }, 7000);
 </script>
